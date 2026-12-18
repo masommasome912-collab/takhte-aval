@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6d5dfc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="کلاس اول من" />
+  <title>تخته هوشمند کلاس اول من</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vazirmatn Persian Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- PDF.js for local PDF rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#fbf8f3',
+            paper: '#fffdf9',
+            sage: '#d8efe4',
+            skysoft: '#dceeff',
+            peach: '#ffe5d4',
+            lavender: '#ece7ff',
+            butter: '#fff3c4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, #dceeff 0%, transparent 36%),
+        radial-gradient(circle at 90% 12%, #ffe5d4 0%, transparent 36%),
+        radial-gradient(circle at 50% 96%, #d8efe4 0%, transparent 45%),
+        #fbf8f3;
+      color: #1e293b;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Pastel paper-cut cards */
+    .paper-card {
+      background: #fffdf9;
+      border: 1.5px solid rgba(30, 41, 59, 0.08);
+      border-radius: 1.5rem;
+      box-shadow:
+        0 10px 24px -6px rgba(30, 41, 59, 0.08),
+        0 2px 0 #ffffff inset;
+    }
+
+    .paper-pill {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .paper-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Switchable Smartboard Backgrounds */
+    .bg-board-chalk {
+      background: radial-gradient(circle at 50% 35%, #2f5d46 0%, #1f4230 100%);
+      color: #f8fafc;
+    }
+    .bg-board-blue {
+      background: radial-gradient(circle at 50% 35%, #234d7a 0%, #163354 100%);
+      color: #f8fafc;
+    }
+    .bg-board-persian {
+      background-color: #fffdf8;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 43px,
+        rgba(59, 130, 246, 0.24) 44px,
+        rgba(239, 68, 68, 0.24) 45px,
+        transparent 46px,
+        transparent 88px
+      );
+    }
+    .bg-board-math {
+      background-color: #f8fbff;
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .bg-board-quran {
+      background-color: #fdf7e4;
+      background-image:
+        linear-gradient(135deg, rgba(217, 167, 74, 0.10) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(217, 167, 74, 0.10) 25%, transparent 25%);
+      background-size: 32px 32px;
+    }
+    .bg-board-science {
+      background-color: #effaf4;
+      background-image: radial-gradient(rgba(16, 185, 129, 0.18) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    canvas.touch-board {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.25rem;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- Toast Container (never uses alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none w-[92vw] max-w-md"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#fffdf9]/92 border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-500 to-amber-400 text-white flex items-center justify-center shadow-md text-xl font-black select-none">
+          ۱
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 leading-tight">
+            تخته هوشمند کلاس اول من
+          </h1>
+          <p class="text-[11px] text-slate-500 font-semibold">
+            مدرسه شهید افراسیاب • اول ۳ • اختصاصی پایه اول ابتدایی
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnInstallPwa" class="paper-pill px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 flex items-center gap-1.5">
+          <span>📲</span>
+          <span>نصب و اشتراک لینک</span>
+        </button>
+        <button id="btnFullscreenApp" class="paper-pill px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm border border-slate-200">
+          ⛶ تمام‌صفحه
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <nav id="mainNav" class="max-w-[1440px] mx-auto px-3 sm:px-5 pb-2.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="board" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>🖍️</span><span>تخته هوشمند</span>
+      </button>
+      <button data-tab="persian" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>✏️</span><span>فارسی پایه اول</span>
+      </button>
+      <button data-tab="math" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>🔢</span><span>ریاضی پایه اول</span>
+      </button>
+      <button data-tab="science" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>🔬</span><span>علوم تجربی</span>
+      </button>
+      <button data-tab="quran" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>📖</span><span>قرآن پایه اول</span>
+      </button>
+      <button data-tab="library" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>📚</span><span>کتابخانه</span>
+      </button>
+      <button data-tab="assistant" class="nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5">
+        <span>🤖</span><span>هوش مصنوعی آموزشی</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-5 pt-4 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- 1. DEDICATED SMARTBOARD TAB (تخته هوشمند)                 -->
+    <!-- ========================================================= -->
+    <section id="tab-board" class="tab-panel animate-pop space-y-3">
+      <div class="paper-card p-3 sm:p-4 space-y-3">
+        <!-- Primary Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-tool="pen" class="board-tool px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow">✏️ قلم</button>
+            <button data-tool="highlighter" class="board-tool px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-amber-100 text-amber-900 border border-amber-200">🖍️ هایلایت</button>
+            <button data-tool="eraser" class="board-tool px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 border border-slate-200">🧽 پاک‌کن</button>
+            <button data-tool="line" class="board-tool px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 border border-slate-200">📏 خط</button>
+            <button data-tool="rect" class="board-tool px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 border border-slate-200">⬜ مستطیل</button>
+            <button data-tool="circle" class="board-tool px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 border border-slate-200">⚪ دایره</button>
+
+            <!-- Colors -->
+            <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-50 border border-slate-200">
+              <button class="pen-color w-6 h-6 rounded-full bg-slate-900 ring-2 ring-indigo-500" data-color="#0f172a" title="مشکی"></button>
+              <button class="pen-color w-6 h-6 rounded-full bg-white border border-slate-300" data-color="#ffffff" title="گچ سفید"></button>
+              <button class="pen-color w-6 h-6 rounded-full bg-red-500" data-color="#ef4444" title="قرمز"></button>
+              <button class="pen-color w-6 h-6 rounded-full bg-blue-600" data-color="#2563eb" title="آبی"></button>
+              <button class="pen-color w-6 h-6 rounded-full bg-emerald-500" data-color="#10b981" title="سبز"></button>
+              <button class="pen-color w-6 h-6 rounded-full bg-amber-400" data-color="#fbbf24" title="زرد"></button>
+            </div>
+
+            <!-- Stroke Thickness -->
+            <div class="flex items-center gap-1 bg-slate-50 px-2 py-1 rounded-xl border border-slate-200 text-xs font-bold">
+              <button data-size="3" class="stroke-size px-2 py-1 rounded-lg bg-white border">نازک</button>
+              <button data-size="7" class="stroke-size px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 border border-indigo-200">متوسط</button>
+              <button data-size="16" class="stroke-size px-2 py-1 rounded-lg bg-white border">ضخیم</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="boardCopy" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">📋 کپی</button>
+            <button id="boardPaste" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">📌 چسباندن</button>
+            <button id="boardUndo" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">↩️ واگرد</button>
+            <button id="boardRedo" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">↪️ بازگشت</button>
+            <button id="boardClear" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🗑️ پاک‌سازی</button>
+            <button id="boardSave" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💾 ذخیره</button>
+            <button id="boardLoad" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 text-xs font-bold">📂 بازکردن</button>
+          </div>
+        </div>
+
+        <!-- Secondary Bar: Insert Image/Text, Backgrounds, Timer, Voice Memo -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50/95 border border-slate-200/75">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <span class="text-slate-600">پس‌زمینه:</span>
+            <button data-bg="bg-board-chalk" class="board-bg px-2.5 py-1.5 rounded-xl bg-emerald-900 text-white border">سبز گچی</button>
+            <button data-bg="bg-board-blue" class="board-bg px-2.5 py-1.5 rounded-xl bg-sky-900 text-white border">آبی آموزشی</button>
+            <button data-bg="bg-board-persian" class="board-bg px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200">خط‌دار فارسی</button>
+            <button data-bg="bg-board-math" class="board-bg px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200">شطرنجی ریاضی</button>
+            <button data-bg="bg-board-quran" class="board-bg px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-950 border border-amber-200">کرم قرآن</button>
+            <button data-bg="bg-board-science" class="board-bg px-2.5 py-1.5 rounded-xl bg-teal-50 text-teal-900 border border-teal-200">آزمایشگاه علوم</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input id="boardTextInput" type="text" placeholder="درج متن روی تخته..." class="px-2.5 py-1.5 rounded-xl border bg-white text-xs font-bold w-36" />
+            <button id="btnInsertBoardText" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">🔤 درج متن</button>
+            <label class="px-2.5 py-1.5 rounded-xl bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold cursor-pointer">
+              🖼️ درج تصویر
+              <input id="boardImgInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Countdown Timer -->
+          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border">
+            <span>⏱️</span>
+            <input id="timerMinutes" type="number" min="1" max="60" value="3" class="w-11 text-center font-bold border rounded-lg text-xs" />
+            <span id="timerDisplay" class="font-black text-indigo-700 text-xs w-12 text-center">۰۳:۰۰</span>
+            <button id="timerToggle" class="px-2 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">شروع</button>
+            <button id="timerReset" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">ریست</button>
+          </div>
+
+          <!-- Voice Memo Recorder -->
+          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border">
+            <button id="btnRecordVoice" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">🎙️ ضبط صدا</button>
+            <button id="btnStopVoice" disabled class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-xs font-bold disabled:opacity-50">⏹️ توقف</button>
+            <audio id="voicePlayback" controls class="h-7 max-w-[150px] hidden"></audio>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="boardContainer" class="relative w-full h-[62vh] min-h-[420px] rounded-[1.25rem] border-2 border-slate-300 overflow-hidden bg-board-chalk">
+          <canvas id="smartCanvas" class="touch-board"></canvas>
+
+          <!-- Ruler Overlay -->
+          <div id="rulerOverlay" class="hidden absolute top-6 left-1/2 -translate-x-1/2 w-[80%] h-12 rounded-xl bg-amber-200/90 border-2 border-amber-500/80 backdrop-blur-sm flex items-end justify-between px-3 pb-1 text-[10px] font-black text-amber-950 pointer-events-none select-none shadow">
+            <span>۰</span><span>۱</span><span>۲</span><span>۳</span><span>۴</span><span>۵</span><span>۶</span><span>۷</span><span>۸</span><span>۹</span><span>۱۰</span><span>۱۱</span><span>۱۲</span>
+          </div>
+
+          <!-- Inline SVG Protractor Overlay -->
+          <svg id="protractorOverlay" viewBox="0 0 240 130" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 w-64 sm:w-72 h-auto rounded-t-full bg-sky-100/85 border-2 border-sky-500/80 backdrop-blur-sm pointer-events-none select-none shadow">
+            <path d="M 15 120 A 105 105 0 0 1 225 120 Z" fill="rgba(224,242,254,0.78)" stroke="#0284c7" stroke-width="2" />
+            <line x1="120" y1="120" x2="120" y2="15" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="3 3" />
+            <line x1="45" y1="45" x2="120" y2="120" stroke="#0284c7" stroke-width="1" stroke-dasharray="2 3" />
+            <line x1="195" y1="45" x2="120" y2="120" stroke="#0284c7" stroke-width="1" stroke-dasharray="2 3" />
+            <text x="120" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">۹۰°</text>
+            <text x="28" y="114" font-size="10" font-weight="800" fill="#0369a1">۰°</text>
+            <text x="202" y="114" font-size="10" font-weight="800" fill="#0369a1">۱۸۰°</text>
+          </svg>
+
+          <!-- Magnifier Loupe -->
+          <div id="magnifierBadge" class="hidden absolute top-4 right-4 px-3 py-1.5 rounded-full bg-slate-900/85 text-white text-xs font-bold pointer-events-none">
+            🔍 ذره‌بین فعال (بزرگ‌نمایی ۱۲۵٪)
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span>پشتیبانی کامل از لمس انگشت، قلم لمسی و ماوس • ذخیره خودکار تصویر تخته</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="toggleRuler" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">📏 خط‌کش</button>
+            <button id="toggleProtractor" class="px-3 py-1 rounded-lg bg-sky-100 text-sky-900 font-bold">📐 نقاله</button>
+            <button id="toggleMagnifier" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-900 font-bold">🔍 ذره‌بین</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. PERSIAN SECTION (فارسی پایه اول + جدول ترکیبات کامل)  -->
+    <!-- ========================================================= -->
+    <section id="tab-persian" class="tab-panel hidden animate-pop space-y-4">
+      <!-- Signs & Step-by-step Tracing -->
+      <div class="paper-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">نشانه‌های فارسی پایه اول (به‌ترتیب کتاب رسمی)</h2>
+            <p class="text-xs text-slate-500">روی هر نشانه بزنید تا شکل‌های آغازین، میانی، پایانی، تصویر، تلفظ و تمرین تشخیص نمایش داده شود.</p>
+          </div>
+          <span id="persianPageBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">صفحه راهنمای درس ۱</span>
+        </div>
+
+        <div id="persianSignsBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 p-4 rounded-3xl bg-gradient-to-br from-skysoft/70 to-lavender/70 border border-indigo-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div id="signHero" class="w-20 h-20 rounded-3xl bg-white shadow flex items-center justify-center text-5xl font-black text-indigo-700">آ ا</div>
+                <div>
+                  <div id="signName" class="text-xl font-black text-slate-900">نشانه آـ ا</div>
+                  <div id="signExample" class="text-sm font-bold text-slate-600">مثال: آب، انار</div>
+                </div>
+              </div>
+              <div id="signEmoji" class="text-5xl select-none">💧</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-2xl bg-white/90 border">
+                <div class="text-[11px] text-slate-500 font-bold">آغاز کلمه</div>
+                <div id="signInitial" class="text-2xl font-black text-blue-600">آ</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-white/90 border">
+                <div class="text-[11px] text-slate-500 font-bold">وسط کلمه</div>
+                <div id="signMedial" class="text-2xl font-black text-emerald-600">ـا</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-white/90 border">
+                <div class="text-[11px] text-slate-500 font-bold">پایان کلمه</div>
+                <div id="signFinal" class="text-2xl font-black text-rose-600">ا</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnSpeakSign" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm">🔊 پخش صدای نشانه</button>
+              <button id="btnToggleGuideGlyph" class="px-4 py-2 rounded-xl bg-white text-slate-800 border font-bold text-sm">👁️ راهنمای نوشتن</button>
+            </div>
+
+            <!-- Recognition Mini-Game -->
+            <div class="p-3 rounded-2xl bg-white/95 border space-y-2">
+              <div class="text-xs font-black text-slate-800">🎯 بازی تشخیص نشانه در کلمه:</div>
+              <div id="signGamePrompt" class="text-sm font-bold text-slate-600">کلمه‌ای که نشانه را دارد انتخاب کنید:</div>
+              <div id="signGameChoices" class="flex flex-wrap gap-2"></div>
+              <div id="signGameResult" class="text-xs font-black text-emerald-700"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 p-4 rounded-3xl bg-paper border space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-sm text-slate-800">✍️ تمرین نوشتن مرحله‌به‌مرحله نشانه</span>
+              <button id="btnClearTrace" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">پاک‌کردن مشق</button>
+            </div>
+            <div class="relative h-[270px] rounded-2xl border-2 border-dashed border-sky-300 bg-board-persian overflow-hidden">
+              <div id="traceWatermark" class="absolute inset-0 flex items-center justify-center text-[120px] font-black text-indigo-500/15 pointer-events-none select-none">آ</div>
+              <canvas id="traceCanvas" class="touch-board"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPLETE 16-ROW PERSIAN COMBINATIONS TABLE (جدول ترکیبات فارسی) -->
+      <div class="paper-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">جدول ترکیبات فارسی (کامل ۱۶ ردیف • لمس فوری، چندانتخابی و کشیدن و رها کردن)</h2>
+            <p class="text-xs text-slate-500">با لمس هر ترکیب، فوراً به کادر کلمه‌سازی پایین اضافه می‌شود؛ یا با «حالت انتخاب» چند ترکیب را هم‌زمان انتخاب و منتقل کنید.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnToggleMultiSelect" class="px-3.5 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-bold">☑️ حالت انتخاب: خاموش</button>
+            <button id="btnMoveSelectedToWord" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold">⬇️ انتقال انتخاب‌شده‌ها</button>
+            <button id="btnClearSelection" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">لغو انتخاب</button>
+          </div>
+        </div>
+
+        <div id="combinationsGrid" class="space-y-2 overflow-x-auto pb-1"></div>
+
+        <!-- Word Builder Tray (کادر کلمه‌سازی) -->
+        <div class="p-4 rounded-3xl bg-gradient-to-br from-lavender/70 to-skysoft/70 border-2 border-indigo-200/85 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-indigo-950 text-base">🧩 کادر کلمه‌سازی</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnUndoWordTile" class="px-3 py-1.5 rounded-xl bg-white text-slate-800 border text-xs font-bold">↩️ واگرد</button>
+              <button id="btnSaveBuiltWord" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">💾 ذخیره کلمه</button>
+              <button id="btnSpeakBuiltWord" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">🔊 تلفظ کلمه</button>
+              <button id="btnSendWordToSentence" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">➡️ انتقال به جمله‌سازی</button>
+              <button id="btnClearWordBox" class="px-3 py-1.5 rounded-xl bg-white text-rose-700 border text-xs font-bold">🗑️ پاک‌کردن</button>
+            </div>
+          </div>
+
+          <div id="wordBuilderZone" class="min-h-[88px] p-3 rounded-2xl bg-white/95 border-2 border-dashed border-indigo-300 flex flex-wrap items-center gap-2"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="font-bold text-slate-700">
+              کلمه ساخته‌شده: <span id="builtWordPreview" class="text-2xl font-black text-indigo-700 mx-1">—</span>
+              <span id="builtWordBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs"></span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="text-slate-500 font-bold">نمونه آماده:</span>
+              <button class="sample-word px-2.5 py-1 rounded-lg bg-white border font-bold" data-tiles="با,با">بابا</button>
+              <button class="sample-word px-2.5 py-1 rounded-lg bg-white border font-bold" data-tiles="ما,ما">ماما</button>
+              <button class="sample-word px-2.5 py-1 rounded-lg bg-white border font-bold" data-tiles="سیـ,ب">سیب</button>
+              <button class="sample-word px-2.5 py-1 rounded-lg bg-white border font-bold" data-tiles="دا,نا">دانا</button>
+            </div>
+          </div>
+
+          <div id="savedWordsBar" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Sentence Builder (جمله‌سازی) -->
+      <div class="paper-card p-4 sm:p-5 space-y-3 bg-gradient-to-br from-sage/45 to-butter/45">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-black text-slate-900 text-base">📝 بخش جمله‌سازی و مرتب‌کردن کلمات</h3>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSpeakSentence" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">🔊 خواندن جمله</button>
+            <button id="btnScrambleSentence" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔀 به‌هم‌ریختن تمرین</button>
+            <button id="btnClearSentence" class="px-3 py-1.5 rounded-xl bg-white border text-rose-700 text-xs font-bold">🗑️ پاک‌کردن</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="customWordInput" type="text" placeholder="افزودن کلمه جدید..." class="px-3 py-1.5 rounded-xl border bg-white text-sm font-bold" />
+          <button id="btnAddCustomWord" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">➕ افزودن به بانک</button>
+        </div>
+
+        <div id="sentenceWordBank" class="flex flex-wrap gap-2 p-3 rounded-2xl bg-white/80 border min-h-[56px]"></div>
+        <div id="sentenceDropZone" class="flex flex-wrap gap-2 p-3 rounded-2xl bg-white border-2 border-dashed border-emerald-400 min-h-[68px]"></div>
+        <div id="sentenceFeedback" class="text-lg font-black text-emerald-900"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. MATH SECTION (ریاضی پایه اول)                          -->
+    <!-- ========================================================= -->
+    <section id="tab-math" class="tab-panel hidden animate-pop space-y-4">
+      <div class="paper-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-black text-slate-900">آزمایشگاه ریاضی پایه اول (۰ تا ۱۰۰)</h2>
+          <div class="flex items-center gap-2">
+            <button id="mathDec" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 font-black text-xl">−</button>
+            <span id="mathCountDisplay" class="text-3xl font-black text-indigo-700 min-w-[64px] text-center">۷</span>
+            <button id="mathInc" class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xl">+</button>
+          </div>
+        </div>
+
+        <input id="mathRange" type="range" min="0" max="100" value="7" class="w-full accent-indigo-600" />
+
+        <!-- Place Value Chart -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-2xl bg-lavender border">
+            <div class="text-xs font-bold text-slate-500">صدگان</div>
+            <div id="pvHundreds" class="text-3xl font-black text-indigo-800">۰</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-skysoft border">
+            <div class="text-xs font-bold text-slate-500">دهگان</div>
+            <div id="pvTens" class="text-3xl font-black text-sky-800">۰</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sage border">
+            <div class="text-xs font-bold text-slate-500">یکان</div>
+            <div id="pvUnits" class="text-3xl font-black text-emerald-800">۷</div>
+          </div>
+        </div>
+
+        <!-- Counters & Cubes -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-black text-slate-800">🔴 مهره‌ها و مکعب‌های شمارش</span>
+            <button id="btnAddBead" class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ مهره</button>
+          </div>
+          <div id="beadsZone" class="flex flex-wrap gap-2 min-h-[54px]"></div>
+        </div>
+
+        <!-- Interactive Number Line -->
+        <div class="space-y-1.5">
+          <div class="text-sm font-black text-slate-800">📏 محور اعداد (قبل و بعد)</div>
+          <div id="numberLine" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Clock & Symmetry -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-butter/55 border flex flex-col items-center gap-3">
+            <div class="font-black text-slate-800">🕒 ساعت آموزشی قابل تنظیم</div>
+            <svg viewBox="0 0 200 200" class="w-44 h-44 bg-white rounded-full border-4 border-amber-500 shadow">
+              <circle cx="100" cy="100" r="90" fill="#fffdf9" />
+              <line id="hourHand" x1="100" y1="100" x2="100" y2="58" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+              <line id="minuteHand" x1="100" y1="100" x2="100" y2="32" stroke="#4f46e5" stroke-width="4" stroke-linecap="round" />
+              <circle cx="100" cy="100" r="6" fill="#ef4444" />
+            </svg>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <label>ساعت: <input id="clockHour" type="number" min="1" max="12" value="3" class="w-14 border rounded-lg px-2 py-1 bg-white" /></label>
+              <label>دقیقه: <input id="clockMinute" type="number" min="0" max="59" value="0" class="w-14 border rounded-lg px-2 py-1 bg-white" /></label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-peach/55 border flex flex-col items-center justify-between gap-3">
+            <div class="font-black text-slate-800">🦋 تقارن و اشکال هندسی</div>
+            <svg viewBox="0 0 200 140" class="w-52 h-36 bg-white rounded-2xl border">
+              <polygon points="45,110 75,35 100,110" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2" />
+              <polygon points="155,110 125,35 100,110" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2" />
+              <line id="symmetryLine" x1="100" y1="10" x2="100" y2="130" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 4" />
+            </svg>
+            <button id="btnToggleSymmetry" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">نمایش/مخفی محور تقارن</button>
+          </div>
+        </div>
+
+        <!-- Custom Teacher Questions -->
+        <div class="p-4 rounded-2xl bg-white border space-y-2.5">
+          <div class="font-black text-slate-800 text-sm">✏️ ساخت سؤال ریاضی توسط معلم</div>
+          <div class="flex flex-wrap gap-2">
+            <input id="mathQText" type="text" placeholder="متن سؤال (مثلاً ۶ - ۲ = ؟)" class="flex-1 min-w-[180px] border rounded-xl px-3 py-2 text-sm font-bold" />
+            <input id="mathQAns" type="text" placeholder="پاسخ صحیح (مثلاً ۴)" class="w-32 border rounded-xl px-3 py-2 text-sm font-bold" />
+            <button id="btnAddMathQ" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">افزودن سؤال</button>
+          </div>
+          <div id="mathQuizList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. SCIENCE SECTION (علوم تجربی پایه اول)                  -->
+    <!-- ========================================================= -->
+    <section id="tab-science" class="tab-panel hidden animate-pop space-y-4">
+      <div class="paper-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-black text-slate-900">آزمایشگاه علوم تجربی پایه اول</h2>
+          <div id="scienceTopicButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 p-6 rounded-3xl bg-sage/75 border flex flex-col items-center justify-center gap-3 min-h-[260px]">
+            <div id="scienceVisual" class="text-7xl transition-transform duration-500 select-none">💧</div>
+            <div id="scienceTitle" class="text-xl font-black text-emerald-950">چرخه آب</div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button id="btnScienceSim" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">▶️ شبیه‌سازی</button>
+              <button id="btnScienceAudio" class="px-3 py-1.5 rounded-xl bg-white border text-xs font-bold">🔊 توضیح صوتی</button>
+              <button id="btnScienceZoom" class="px-3 py-1.5 rounded-xl bg-white border text-xs font-bold">🔍 بزرگ‌نمایی</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border">
+              <div class="text-xs font-black text-slate-500 mb-1">مفهوم درس</div>
+              <p id="scienceDesc" class="text-sm font-bold text-slate-800 leading-7"></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-skysoft/60 border">
+              <div class="text-xs font-black text-sky-900 mb-1">فعالیت عملی و آزمایش ایمن</div>
+              <p id="scienceActivity" class="text-sm font-bold text-slate-800 leading-7"></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-butter/70 border space-y-2">
+              <div id="scienceQuizQ" class="text-sm font-black text-slate-900"></div>
+              <div id="scienceQuizOpts" class="flex flex-wrap gap-2"></div>
+              <div id="scienceQuizRes" class="text-sm font-black"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. QURAN SECTION (قرآن پایه اول)                          -->
+    <!-- ========================================================= -->
+    <section id="tab-quran" class="tab-panel hidden animate-pop space-y-4">
+      <div class="paper-card p-5 space-y-4 bg-board-quran">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-black text-amber-950">آموزش قرآن پایه اول (اشاره‌گر لمسی کلمات)</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="quranLessonSelect" class="border rounded-xl px-3 py-2 text-sm font-bold bg-white"></select>
+            <button id="btnQuranRepeat" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold">🔁 تکرار صوت</button>
+            <label class="text-xs font-bold bg-white px-2.5 py-1.5 rounded-xl border">
+              سرعت:
+              <select id="quranRate" class="font-bold">
+                <option value="0.75">کند</option>
+                <option value="0.95" selected>عادی</option>
+                <option value="1.15">تند</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="quranPhraseBox" class="p-6 rounded-3xl bg-white/92 border-2 border-amber-300/80 flex flex-wrap justify-center gap-3 text-4xl font-black text-slate-900 leading-loose"></div>
+        <div id="quranNote" class="p-3.5 rounded-2xl bg-amber-100/80 text-amber-950 text-sm font-bold"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. LIBRARY (کتابخانه کلاس اول)                            -->
+    <!-- ========================================================= -->
+    <section id="tab-library" class="tab-panel hidden animate-pop space-y-4">
+      <div class="paper-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">کتابخانه دیجیتال کلاس اول</h2>
+            <p class="text-xs text-slate-500">
+              دریافت رسمی فایل‌ها از <a href="https://chap.ir" target="_blank" rel="noopener" class="text-indigo-600 underline font-bold">پایگاه ناشران آموزشی (chap.ir)</a> — یادداشت‌ها و آخرین صفحه در حافظه محلی دستگاه ذخیره می‌شوند.
+            </p>
+          </div>
+          <div id="libraryBookTabs" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border">
+          <label class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm cursor-pointer">
+            📤 بارگذاری فایل PDF این کتاب
+            <input id="pdfUploadInput" type="file" accept="application/pdf" class="hidden" />
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-bold">
+            <button id="pdfPrev" class="px-3 py-1.5 rounded-xl bg-white border">صفحه قبل</button>
+            <span id="pdfPageInfo">صفحه ۱ از ۱</span>
+            <button id="pdfNext" class="px-3 py-1.5 rounded-xl bg-white border">صفحه بعد</button>
+            <input id="pdfJumpInput" type="number" min="1" placeholder="شماره صفحه" class="w-24 px-2 py-1.5 rounded-xl border bg-white text-center" />
+            <button id="pdfJumpBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-200">برو</button>
+            <button id="pdfZoomOut" class="px-2.5 py-1.5 rounded-xl bg-white border">−</button>
+            <button id="pdfZoomIn" class="px-2.5 py-1.5 rounded-xl bg-white border">+</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 min-h-[420px] rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-4 overflow-auto">
+            <canvas id="pdfCanvas" class="max-w-full rounded-xl shadow hidden"></canvas>
+            <div id="pdfPlaceholder" class="text-center space-y-2 max-w-md">
+              <div class="text-5xl">📘</div>
+              <div id="pdfBookTitle" class="font-black text-slate-800 text-lg">کتاب فارسی اول دبستان</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                فایل PDF رسمی این کتاب را بارگذاری کنید تا صفحه‌به‌صفحه با بزرگ‌نمایی نمایش داده شود و آخرین صفحه و یادداشت‌های معلم حفظ شوند.
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-2">
+            <div class="font-black text-slate-800 text-sm">📝 یادداشت معلم برای این صفحه</div>
+            <textarea id="bookPageNote" rows="11" placeholder="نکته‌های تدریس، تکلیف یا هایلایت این صفحه..." class="w-full p-3 rounded-2xl border bg-amber-50/40 text-sm font-medium"></textarea>
+            <button id="saveBookNote" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">💾 ذخیره یادداشت صفحه</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. AI ASSISTANT (هوش مصنوعی آموزشی)                      -->
+    <!-- ========================================================= -->
+    <section id="tab-assistant" class="tab-panel hidden animate-pop space-y-4">
+      <div class="paper-card p-5 space-y-4">
+        <h2 class="text-lg font-black text-slate-900">هوش مصنوعی آموزشی مخصوص معلم کلاس اول</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+          <select id="aiSubject" class="border rounded-xl px-3 py-2.5 font-bold text-sm bg-white">
+            <option value="فارسی">فارسی اول</option>
+            <option value="ریاضی">ریاضی اول</option>
+            <option value="علوم تجربی">علوم تجربی اول</option>
+            <option value="قرآن">قرآن اول</option>
+          </select>
+          <input id="aiTopic" type="text" placeholder="موضوع درس (مثلاً نشانه ب، جمع، چرخه آب)" class="border rounded-xl px-3 py-2.5 font-bold text-sm bg-white" />
+          <select id="aiMode" class="border rounded-xl px-3 py-2.5 font-bold text-sm bg-white">
+            <option value="plan">طرح درس کامل</option>
+            <option value="hook">ایده شروع و انگیزه</option>
+            <option value="game">بازی آموزشی</option>
+            <option value="worksheet">کاربرگ کلاسی</option>
+            <option value="tiered">تمرین سطح‌بندی‌شده</option>
+          </select>
+          <button id="btnGenerateAi" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-2.5">✨ تولید پیشنهاد</button>
+        </div>
+        <div id="aiOutput" class="p-5 rounded-3xl bg-lavender/45 border border-indigo-200 text-sm leading-8 text-slate-800 whitespace-pre-line min-h-[220px]"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PWA Install & Share Modal -->
+  <div id="pwaModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="paper-card max-w-lg w-full p-5 space-y-3 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-lg text-slate-900">📲 نصب PWA و اشتراک‌گذاری با همکاران</h3>
+        <button id="closePwaModal" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        این لینک را در گروه مدرسه بفرستید. در اندروید (Chrome) گزینه <strong>Install app / Add to Home screen</strong> و در آیفون (Safari) گزینه <strong>Add to Home Screen</strong> را بزنید.
+      </p>
+      <div class="flex gap-2">
+        <input id="shareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl border bg-slate-50 text-xs font-mono" />
+        <button id="btnCopyShareUrl" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">کپی لینک</button>
+      </div>
+      <details class="text-xs bg-slate-50 p-3 rounded-2xl border">
+        <summary class="font-bold cursor-pointer text-slate-700">مشاهده manifest.json و Service Worker پیشنهادی</summary>
+        <pre class="mt-2 overflow-x-auto text-[11px] text-slate-700" dir="ltr">{
+  "name": "تخته هوشمند کلاس اول من",
+  "short_name": "کلاس اول من",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#6d5dfc"
+}</pre>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // Toast & Audio Helpers
+    // =========================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-700 text-white',
+        warn: 'bg-amber-600 text-white'
+      };
+      el.className = `px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-lg animate-pop ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function speakPersian(text, rate = 0.92) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'fa-IR';
+          utter.rate = rate;
+          window.speechSynthesis.speak(utter);
+          return;
+        }
+      } catch (e) {}
+    }
+
+    function toPersianDigits(n) {
+      return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    // =========================================================
+    // Navigation & PWA Modal
+    // =========================================================
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    function switchTab(name) {
+      tabs.forEach(t => {
+        const active = t.dataset.tab === name;
+        t.className = `nav-tab shrink-0 px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm border transition flex items-center gap-1.5 ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+      });
+      panels.forEach(p => p.classList.toggle('hidden', p.id !== `tab-${name}`));
+      localStorage.setItem('g1_active_tab', name);
+      if (name === 'board') resizeCanvas(smartCanvas, smartCtx);
+      if (name === 'persian') resizeCanvas(traceCanvas, traceCtx);
+    }
+    tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+    const pwaModal = document.getElementById('pwaModal');
+    const shareUrlInput = document.getElementById('shareUrlInput');
+    shareUrlInput.value = window.location.href;
+    document.getElementById('btnInstallPwa').addEventListener('click', () => pwaModal.classList.remove('hidden'));
+    document.getElementById('closePwaModal').addEventListener('click', () => pwaModal.classList.add('hidden'));
+    document.getElementById('btnCopyShareUrl').addEventListener('click', () => {
+      shareUrlInput.select();
+      document.execCommand('copy');
+      showToast('لینک تخته هوشمند کپی شد!', 'success');
+    });
+    document.getElementById('btnFullscreenApp').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    // =========================================================
+    // 1. SMARTBOARD CANVAS
+    // =========================================================
+    const smartCanvas = document.getElementById('smartCanvas');
+    const smartCtx = smartCanvas.getContext('2d');
+    const boardContainer = document.getElementById('boardContainer');
+    let boardClipboard = null;
+    let boardState = {
+      tool: 'pen',
+      color: '#ffffff',
+      size: 7,
+      drawing: false,
+      startX: 0,
+      startY: 0,
+      snapshot: null,
+      history: [],
+      redoStack: []
+    };
+
+    function resizeCanvas(canvas, ctx) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const temp = document.createElement('canvas');
+      temp.width = canvas.width || 1;
+      temp.height = canvas.height || 1;
+      temp.getContext('2d').drawImage(canvas, 0, 0);
+
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.drawImage(temp, 0, 0, canvas.width, canvas.height);
+    }
+
+    function saveHistory() {
+      boardState.history.push(smartCanvas.toDataURL());
+      if (boardState.history.length > 25) boardState.history.shift();
+      boardState.redoStack = [];
+    }
+
+    function getPos(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startBoardDraw(e) {
+      e.preventDefault();
+      saveHistory();
+      const { x, y } = getPos(e, smartCanvas);
+      boardState.drawing = true;
+      boardState.startX = x;
+      boardState.startY = y;
+      boardState.snapshot = smartCtx.getImageData(0, 0, smartCanvas.width, smartCanvas.height);
+      smartCtx.beginPath();
+      smartCtx.moveTo(x, y);
+    }
+
+    function moveBoardDraw(e) {
+      if (!boardState.drawing) return;
+      e.preventDefault();
+      const { x, y } = getPos(e, smartCanvas);
+
+      if (boardState.tool === 'pen' || boardState.tool === 'highlighter' || boardState.tool === 'eraser') {
+        smartCtx.globalCompositeOperation = boardState.tool === 'eraser' ? 'destination-out' : 'source-over';
+        smartCtx.globalAlpha = boardState.tool === 'highlighter' ? 0.34 : 1;
+        smartCtx.strokeStyle = boardState.color;
+        smartCtx.lineWidth = boardState.tool === 'highlighter' ? boardState.size * 2.8 : boardState.size;
+        smartCtx.lineTo(x, y);
+        smartCtx.stroke();
+      } else {
+        smartCtx.putImageData(boardState.snapshot, 0, 0);
+        smartCtx.globalCompositeOperation = 'source-over';
+        smartCtx.globalAlpha = 1;
+        smartCtx.strokeStyle = boardState.color;
+        smartCtx.lineWidth = boardState.size;
+        smartCtx.beginPath();
+        if (boardState.tool === 'line') {
+          smartCtx.moveTo(boardState.startX, boardState.startY);
+          smartCtx.lineTo(x, y);
+        } else if (boardState.tool === 'rect') {
+          smartCtx.rect(boardState.startX, boardState.startY, x - boardState.startX, y - boardState.startY);
+        } else if (boardState.tool === 'circle') {
+          const r = Math.hypot(x - boardState.startX, y - boardState.startY);
+          smartCtx.arc(boardState.startX, boardState.startY, r, 0, Math.PI * 2);
+        }
+        smartCtx.stroke();
+      }
+    }
+
+    function stopBoardDraw() {
+      boardState.drawing = false;
+      smartCtx.globalCompositeOperation = 'source-over';
+      smartCtx.globalAlpha = 1;
+    }
+
+    ['mousedown', 'touchstart'].forEach(ev => smartCanvas.addEventListener(ev, startBoardDraw, { passive: false }));
+    ['mousemove', 'touchmove'].forEach(ev => smartCanvas.addEventListener(ev, moveBoardDraw, { passive: false }));
+    ['mouseup', 'mouseleave', 'touchend'].forEach(ev => smartCanvas.addEventListener(ev, stopBoardDraw));
+
+    document.querySelectorAll('.board-tool').forEach(btn => {
+      btn.addEventListener('click', () => {
+        boardState.tool = btn.dataset.tool;
+        document.querySelectorAll('.board-tool').forEach(b => b.classList.remove('bg-indigo-600', 'text-white', 'shadow'));
+        btn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+      });
+    });
+    document.querySelectorAll('.pen-color').forEach(btn => {
+      btn.addEventListener('click', () => {
+        boardState.color = btn.dataset.color;
+        document.querySelectorAll('.pen-color').forEach(b => b.classList.remove('ring-2', 'ring-indigo-500'));
+        btn.classList.add('ring-2', 'ring-indigo-500');
+      });
+    });
+    document.querySelectorAll('.stroke-size').forEach(btn => {
+      btn.addEventListener('click', () => {
+        boardState.size = Number(btn.dataset.size);
+        showToast(`ضخامت قلم: ${btn.textContent}`);
+      });
+    });
+    document.querySelectorAll('.board-bg').forEach(btn => {
+      btn.addEventListener('click', () => {
+        boardContainer.className = `relative w-full h-[62vh] min-h-[420px] rounded-[1.25rem] border-2 border-slate-300 overflow-hidden ${btn.dataset.bg}`;
+        if (btn.dataset.bg === 'bg-board-persian' || btn.dataset.bg === 'bg-board-math' || btn.dataset.bg === 'bg-board-quran' || btn.dataset.bg === 'bg-board-science') {
+          boardState.color = '#0f172a';
+        } else {
+          boardState.color = '#ffffff';
+        }
+      });
+    });
+
+    document.getElementById('btnInsertBoardText').addEventListener('click', () => {
+      const txt = document.getElementById('boardTextInput').value.trim();
+      if (!txt) return showToast('متنی برای درج بنویسید', 'warn');
+      saveHistory();
+      smartCtx.font = '800 34px Vazirmatn, sans-serif';
+      smartCtx.fillStyle = boardState.color;
+      smartCtx.textAlign = 'center';
+      smartCtx.fillText(txt, smartCanvas.width / 2, smartCanvas.height / 2);
+      document.getElementById('boardTextInput').value = '';
+    });
+
+    document.getElementById('boardImgInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          saveHistory();
+          const w = Math.min(260, smartCanvas.width * 0.5);
+          const h = (img.height / img.width) * w;
+          smartCtx.drawImage(img, (smartCanvas.width - w) / 2, (smartCanvas.height - h) / 2, w, h);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('boardCopy').addEventListener('click', () => {
+      boardClipboard = smartCanvas.toDataURL();
+      showToast('تصویر تخته کپی شد', 'success');
+    });
+    document.getElementById('boardPaste').addEventListener('click', () => {
+      if (!boardClipboard) return showToast('ابتدا کپی کنید', 'warn');
+      saveHistory();
+      const img = new Image();
+      img.onload = () => smartCtx.drawImage(img, 24, 24, smartCanvas.width * 0.85, smartCanvas.height * 0.85);
+      img.src = boardClipboard;
+    });
+    document.getElementById('boardUndo').addEventListener('click', () => {
+      if (!boardState.history.length) return;
+      boardState.redoStack.push(smartCanvas.toDataURL());
+      const img = new Image();
+      img.src = boardState.history.pop();
+      img.onload = () => { smartCtx.clearRect(0, 0, smartCanvas.width, smartCanvas.height); smartCtx.drawImage(img, 0, 0); };
+    });
+    document.getElementById('boardRedo').addEventListener('click', () => {
+      if (!boardState.redoStack.length) return;
+      boardState.history.push(smartCanvas.toDataURL());
+      const img = new Image();
+      img.src = boardState.redoStack.pop();
+      img.onload = () => { smartCtx.clearRect(0, 0, smartCanvas.width, smartCanvas.height); smartCtx.drawImage(img, 0, 0); };
+    });
+    document.getElementById('boardClear').addEventListener('click', () => {
+      saveHistory();
+      smartCtx.clearRect(0, 0, smartCanvas.width, smartCanvas.height);
+      showToast('تخته پاک شد');
+    });
+    document.getElementById('boardSave').addEventListener('click', () => {
+      localStorage.setItem('g1_board_snapshot', smartCanvas.toDataURL());
+      showToast('تخته ذخیره شد!', 'success');
+    });
+    document.getElementById('boardLoad').addEventListener('click', () => {
+      const data = localStorage.getItem('g1_board_snapshot');
+      if (!data) return showToast('تخته ذخیره‌شده‌ای یافت نشد', 'warn');
+      const img = new Image();
+      img.src = data;
+      img.onload = () => { smartCtx.clearRect(0, 0, smartCanvas.width, smartCanvas.height); smartCtx.drawImage(img, 0, 0); showToast('تخته باز شد', 'success'); };
+    });
+    document.getElementById('toggleRuler').addEventListener('click', () => document.getElementById('rulerOverlay').classList.toggle('hidden'));
+    document.getElementById('toggleProtractor').addEventListener('click', () => document.getElementById('protractorOverlay').classList.toggle('hidden'));
+    let magnifierOn = false;
+    document.getElementById('toggleMagnifier').addEventListener('click', () => {
+      magnifierOn = !magnifierOn;
+      smartCanvas.style.transform = magnifierOn ? 'scale(1.25)' : 'scale(1)';
+      document.getElementById('magnifierBadge').classList.toggle('hidden', !magnifierOn);
+    });
+
+    // Countdown Timer
+    let timerSeconds = 180;
+    let timerInterval = null;
+    function renderTimer() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timerDisplay').textContent = `${toPersianDigits(String(m).padStart(2, '0'))}:${toPersianDigits(String(s).padStart(2, '0'))}`;
+    }
+    document.getElementById('timerToggle').addEventListener('click', (e) => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        e.target.textContent = 'شروع';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = (Number(document.getElementById('timerMinutes').value) || 3) * 60;
+        e.target.textContent = 'توقف';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          renderTimer();
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            e.target.textContent = 'شروع';
+            showToast('زمان فعالیت به پایان رسید!', 'warn');
+          }
+        }, 1000);
+      }
+    });
+    document.getElementById('timerReset').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerToggle').textContent = 'شروع';
+      timerSeconds = (Number(document.getElementById('timerMinutes').value) || 3) * 60;
+      renderTimer();
+    });
+
+    // Real MediaRecorder Voice Memo
+    let mediaRecorder = null;
+    let audioChunks = [];
+    document.getElementById('btnRecordVoice').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const audioEl = document.getElementById('voicePlayback');
+          audioEl.src = URL.createObjectURL(blob);
+          audioEl.classList.remove('hidden');
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        document.getElementById('btnRecordVoice').disabled = true;
+        document.getElementById('btnStopVoice').disabled = false;
+        showToast('ضبط صدا آغاز شد...', 'success');
+      } catch {
+        showToast('دسترسی به میکروفون امکان‌پذیر نیست', 'warn');
+      }
+    });
+    document.getElementById('btnStopVoice').addEventListener('click', () => {
+      mediaRecorder?.stop();
+      document.getElementById('btnRecordVoice').disabled = false;
+      document.getElementById('btnStopVoice').disabled = true;
+      showToast('ضبط صدا ذخیره شد', 'success');
+    });
+
+    // =========================================================
+    // 2. PERSIAN SECTION (نشانه‌ها + مشق + ترکیبات + کلمه‌سازی)
+    // =========================================================
+    const PERSIAN_SIGNS = [
+      { glyph: 'آ ا', name: 'آـ ا', init: 'آ', mid: 'ـا', fin: 'ا', ex: 'آب، انار', emoji: '💧', page: '۱', choices: ['آب', 'بز', 'توپ'], ans: 'آب' },
+      { glyph: 'بـ ب', name: 'بـ ب', init: 'بـ', mid: 'ـبـ', fin: 'ب', ex: 'بابا، آب', emoji: '👨‍👧', page: '۴', choices: ['بابا', 'نان', 'داس'], ans: 'بابا' },
+      { glyph: 'مـ م', name: 'مـ م', init: 'مـ', mid: 'ـمـ', fin: 'م', ex: 'ماما، ماست', emoji: '👩‍👧', page: '۸', choices: ['ماما', 'سگ', 'توت'], ans: 'ماما' },
+      { glyph: 'سـ س', name: 'سـ س', init: 'سـ', mid: 'ـسـ', fin: 'س', ex: 'سیب، دست', emoji: '🍏', page: '۱۲', choices: ['سیب', 'گربه', 'نان'], ans: 'سیب' },
+      { glyph: 'تـ ت', name: 'تـ ت', init: 'تـ', mid: 'ـتـ', fin: 'ت', ex: 'توپ، توت', emoji: '🏀', page: '۱۶', choices: ['توپ', 'شیر', 'برگ'], ans: 'توپ' },
+      { glyph: 'نـ ن', name: 'نـ ن', init: 'نـ', mid: 'ـنـ', fin: 'ن', ex: 'نان، انار', emoji: '🍞', page: '۲۰', choices: ['نان', 'مداد', 'کفش'], ans: 'نان' },
+      { glyph: 'ر', name: 'ر', init: 'ر', mid: 'ـر', fin: 'ر', ex: 'ابر، کار', emoji: '☁️', page: '۲۴', choices: ['ابر', 'میز', 'گل'], ans: 'ابر' },
+      { glyph: 'ز', name: 'ز', init: 'ز', mid: 'ـز', fin: 'ز', ex: 'بز، زمین', emoji: '🐐', page: '۲۸', choices: ['بز', 'نان', 'سیب'], ans: 'بز' },
+      { glyph: 'شـ ش', name: 'شـ ش', init: 'شـ', mid: 'ـشـ', fin: 'ش', ex: 'شیر، موش', emoji: '🦁', page: '۳۲', choices: ['شیر', 'آب', 'در'], ans: 'شیر' },
+      { glyph: 'یـ ی', name: 'یـ ی', init: 'یـ', mid: 'ـیـ', fin: 'ی', ex: 'سیب، ماهی', emoji: '🐟', page: '۳۶', choices: ['ماهی', 'داس', 'توت'], ans: 'ماهی' },
+      { glyph: 'کـ ک', name: 'کـ ک', init: 'کـ', mid: 'ـکـ', fin: 'ک', ex: 'کتاب، کیک', emoji: '📘', page: '۴۰', choices: ['کتاب', 'نان', 'آب'], ans: 'کتاب' },
+      { glyph: 'و', name: 'و', init: 'و', mid: 'ـو', fin: 'و', ex: 'ورزش، توپ', emoji: '⚽', page: '۴۴', choices: ['ورزش', 'سیب', 'نان'], ans: 'ورزش' },
+      { glyph: 'پـ پ', name: 'پـ پ', init: 'پـ', mid: 'ـپـ', fin: 'پ', ex: 'پاییز، پا', emoji: '🍂', page: '۴۸', choices: ['پاییز', 'آب', 'ماما'], ans: 'پاییز' },
+      { glyph: 'گـ گ', name: 'گـ گ', init: 'گـ', mid: 'ـگـ', fin: 'گ', ex: 'گل، برگ', emoji: '🌸', page: '۵۲', choices: ['گل', 'نان', 'شیر'], ans: 'گل' },
+      { glyph: 'فـ ف', name: 'فـ ف', init: 'فـ', mid: 'ـفـ', fin: 'ف', ex: 'فیل، برف', emoji: '🐘', page: '۵۶', choices: ['فیل', 'داس', 'ماهی'], ans: 'فیل' },
+      { glyph: 'خـ خ', name: 'خـ خ', init: 'خـ', mid: 'ـخـ', fin: 'خ', ex: 'خرس، درخت', emoji: '🐻', page: '۶۰', choices: ['خرس', 'آب', 'توت'], ans: 'خرس' }
+    ];
+
+    const signsBar = document.getElementById('persianSignsBar');
+    const traceCanvas = document.getElementById('traceCanvas');
+    const traceCtx = traceCanvas.getContext('2d');
+    let traceDrawing = false;
+    let currentSign = PERSIAN_SIGNS[0];
+
+    function selectSign(sign) {
+      currentSign = sign;
+      document.getElementById('signHero').textContent = sign.glyph;
+      document.getElementById('signName').textContent = `نشانه ${sign.name}`;
+      document.getElementById('signExample').textContent = `مثال: ${sign.ex}`;
+      document.getElementById('signEmoji').textContent = sign.emoji;
+      document.getElementById('signInitial').textContent = sign.init;
+      document.getElementById('signMedial').textContent = sign.mid;
+      document.getElementById('signFinal').textContent = sign.fin;
+      document.getElementById('traceWatermark').textContent = sign.init;
+      document.getElementById('persianPageBadge').textContent = `صفحه راهنمای کتاب: ${toPersianDigits(sign.page)}`;
+
+      const choicesEl = document.getElementById('signGameChoices');
+      const resEl = document.getElementById('signGameResult');
+      resEl.textContent = '';
+      choicesEl.innerHTML = '';
+      sign.choices.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-black text-sm border border-indigo-200';
+        b.textContent = c;
+        b.addEventListener('click', () => {
+          if (c === sign.ans) {
+            resEl.className = 'text-xs font-black text-emerald-700';
+            resEl.textContent = 'آفرین! درست انتخاب کردی ⭐';
+            speakPersian(c);
+          } else {
+            resEl.className = 'text-xs font-black text-rose-600';
+            resEl.textContent = 'دوباره دقت کن!';
+          }
+        });
+        choicesEl.appendChild(b);
+      });
+    }
+
+    PERSIAN_SIGNS.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'shrink-0 px-3.5 py-2 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-400 font-black text-lg';
+      btn.textContent = s.glyph;
+      btn.addEventListener('click', () => { selectSign(s); speakPersian(s.name); });
+      signsBar.appendChild(btn);
+    });
+
+    document.getElementById('btnSpeakSign').addEventListener('click', () => speakPersian(`نشانه ${currentSign.name} مثل ${currentSign.ex}`));
+    document.getElementById('btnToggleGuideGlyph').addEventListener('click', () => {
+      document.getElementById('traceWatermark').classList.toggle('opacity-0');
+    });
+    document.getElementById('btnClearTrace').addEventListener('click', () => traceCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height));
+
+    ['mousedown', 'touchstart'].forEach(ev => traceCanvas.addEventListener(ev, e => {
+      e.preventDefault();
+      traceDrawing = true;
+      const { x, y } = getPos(e, traceCanvas);
+      traceCtx.beginPath();
+      traceCtx.moveTo(x, y);
+      traceCtx.strokeStyle = '#1d4ed8';
+      traceCtx.lineWidth = 10;
+      traceCtx.lineCap = 'round';
+    }, { passive: false }));
+    ['mousemove', 'touchmove'].forEach(ev => traceCanvas.addEventListener(ev, e => {
+      if (!traceDrawing) return;
+      e.preventDefault();
+      const { x, y } = getPos(e, traceCanvas);
+      traceCtx.lineTo(x, y);
+      traceCtx.stroke();
+    }, { passive: false }));
+    ['mouseup', 'mouseleave', 'touchend'].forEach(ev => traceCanvas.addEventListener(ev, () => { traceDrawing = false; }));
+
+    // Complete 16-Row Combinations Table
+    const COMBINATION_ROWS = [
+      { base: 'ب', tiles: ['با', 'بَـ', 'بو', 'بیـ', 'بی', 'بـِ', 'به', 'بُـ'] },
+      { base: 'د', tiles: ['دا', 'دَ', 'دو', 'دیـ', 'دی', 'دِ', 'ده', 'دُ'] },
+      { base: 'م', tiles: ['ما', 'مـَ', 'مو', 'میـ', 'می', 'مِـ', 'مه', 'مُـ'] },
+      { base: 'س', tiles: ['سا', 'سَـ', 'سو', 'سیـ', 'سی', 'سِـ', 'سه', 'سُـ'] },
+      { base: 'ت', tiles: ['تا', 'تَـ', 'تو', 'تیـ', 'تی', 'تِـ', 'ته', 'تُـ'] },
+      { base: 'ن', tiles: ['نا', 'نَـ', 'نو', 'نیـ', 'نی', 'نِـ', 'نه', 'نُـ'] },
+      { base: 'ر', tiles: ['را', 'رَ', 'رو', 'ریـ', 'ری', 'رِ', 'ره', 'رُ'] },
+      { base: 'ز', tiles: ['زا', 'زَ', 'زو', 'زیـ', 'زی', 'زِ', 'زه', 'زُ'] },
+      { base: 'ش', tiles: ['شا', 'شَـ', 'شو', 'شیـ', 'شی', 'شِـ', 'شه', 'شُـ'] },
+      { base: 'ی', tiles: ['یا', 'یَـ', 'یو', 'ییـ', 'یی', 'یِـ', 'یه', 'یُـ'] },
+      { base: 'ک', tiles: ['کا', 'کَـ', 'کو', 'کیـ', 'کی', 'کِـ', 'که', 'کُـ'] },
+      { base: 'و', tiles: ['وا', 'وَ', 'وو', 'ویـ', 'وی', 'وِ', 'وه', 'وُ'] },
+      { base: 'پ', tiles: ['پا', 'پَـ', 'پو', 'پیـ', 'پی', 'پِـ', 'په', 'پُـ'] },
+      { base: 'گ', tiles: ['گا', 'گَـ', 'گو', 'گیـ', 'گی', 'گِـ', 'گه', 'گُـ'] },
+      { base: 'ف', tiles: ['فا', 'فَـ', 'فو', 'فیـ', 'فی', 'فِـ', 'فه', 'فُـ'] },
+      { base: 'خ', tiles: ['خا', 'خَـ', 'خو', 'خیـ', 'خی', 'خِـ', 'خه', 'خُـ'] }
+    ];
+
+    let multiSelectMode = false;
+    const selectedCombos = new Set();
+    const wordTiles = [];
+    const wordHistory = [];
+    let savedWords = JSON.parse(localStorage.getItem('g1_saved_words') || '["بابا","ماما","دانا"]');
+    const combosGrid = document.getElementById('combinationsGrid');
+
+    function pushWordHistory() {
+      wordHistory.push([...wordTiles]);
+      if (wordHistory.length > 30) wordHistory.shift();
+    }
+
+    function appendTileToWord(tile) {
+      pushWordHistory();
+      wordTiles.push(tile);
+      renderWordBuilder();
+      speakPersian(tile, 1.0);
+    }
+
+    function renderCombinations() {
+      combosGrid.innerHTML = '';
+      COMBINATION_ROWS.forEach(row => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'flex items-center gap-1.5 min-w-[640px]';
+
+        const badge = document.createElement('div');
+        badge.className = 'w-11 h-14 shrink-0 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-black text-xl flex items-center justify-center select-none';
+        badge.textContent = row.base;
+        rowEl.appendChild(badge);
+
+        const tilesWrap = document.createElement('div');
+        tilesWrap.className = 'grid grid-cols-8 gap-1.5 flex-1';
+
+        row.tiles.forEach(tile => {
+          const isSel = selectedCombos.has(tile);
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.draggable = true;
+          el.className = `h-14 rounded-2xl font-black text-xl sm:text-2xl border-2 transition select-none flex items-center justify-center ${
+            isSel
+              ? 'bg-indigo-600 text-white border-indigo-700 scale-[0.97] shadow'
+              : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40'
+          }`;
+          el.textContent = tile;
+
+          el.addEventListener('click', () => {
+            if (multiSelectMode) {
+              if (selectedCombos.has(tile)) selectedCombos.delete(tile);
+              else selectedCombos.add(tile);
+              renderCombinations();
+            } else {
+              appendTileToWord(tile);
+            }
+          });
+
+          el.addEventListener('dragstart', e => {
+            const payload = selectedCombos.size ? Array.from(selectedCombos) : [tile];
+            e.dataTransfer.setData('text/plain', JSON.stringify(payload));
+          });
+
+          tilesWrap.appendChild(el);
+        });
+
+        rowEl.appendChild(tilesWrap);
+        combosGrid.appendChild(rowEl);
+      });
+    }
+
+    const wordBuilderZone = document.getElementById('wordBuilderZone');
+    wordBuilderZone.addEventListener('dragover', e => e.preventDefault());
+    wordBuilderZone.addEventListener('drop', e => {
+      e.preventDefault();
+      try {
+        const list = JSON.parse(e.dataTransfer.getData('text/plain'));
+        pushWordHistory();
+        list.forEach(t => wordTiles.push(t));
+        renderWordBuilder();
+      } catch {}
+    });
+
+    function renderSavedWords() {
+      const bar = document.getElementById('savedWordsBar');
+      bar.innerHTML = '';
+      if (!savedWords.length) return;
+      const lbl = document.createElement('span');
+      lbl.className = 'text-slate-500 font-bold';
+      lbl.textContent = 'ذخیره‌شده‌ها:';
+      bar.appendChild(lbl);
+      savedWords.forEach(w => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold hover:bg-emerald-100';
+        chip.textContent = w;
+        chip.addEventListener('click', () => {
+          wordBank.push(w);
+          renderSentenceBuilder();
+          speakPersian(w);
+          showToast(`«${w}» به جمله‌سازی رفت`, 'success');
+        });
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderWordBuilder() {
+      wordBuilderZone.innerHTML = '';
+      if (!wordTiles.length) {
+        wordBuilderZone.innerHTML = '<span class="text-xs sm:text-sm font-bold text-slate-400">روی ترکیبات بالا بزنید تا کلمه‌سازی شروع شود...</span>';
+      }
+      wordTiles.forEach((t, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'px-3.5 py-2 rounded-2xl bg-indigo-600 text-white font-black text-2xl flex items-center gap-1.5 shadow';
+        chip.innerHTML = `
+          <button type="button" class="tile-left text-xs bg-white/20 rounded-lg w-6 h-6" title="جابه‌جایی به راست">◀</button>
+          <span class="px-1">${t}</span>
+          <button type="button" class="tile-right text-xs bg-white/20 rounded-lg w-6 h-6" title="جابه‌جایی به چپ">▶</button>
+          <button type="button" class="tile-del text-xs bg-rose-500/90 rounded-full w-6 h-6" title="حذف">✕</button>
+        `;
+        chip.querySelector('.tile-left').addEventListener('click', () => {
+          if (idx <= 0) return;
+          pushWordHistory();
+          [wordTiles[idx - 1], wordTiles[idx]] = [wordTiles[idx], wordTiles[idx - 1]];
+          renderWordBuilder();
+        });
+        chip.querySelector('.tile-right').addEventListener('click', () => {
+          if (idx >= wordTiles.length - 1) return;
+          pushWordHistory();
+          [wordTiles[idx + 1], wordTiles[idx]] = [wordTiles[idx], wordTiles[idx + 1]];
+          renderWordBuilder();
+        });
+        chip.querySelector('.tile-del').addEventListener('click', () => {
+          pushWordHistory();
+          wordTiles.splice(idx, 1);
+          renderWordBuilder();
+        });
+        wordBuilderZone.appendChild(chip);
+      });
+      const word = wordTiles.join('');
+      document.getElementById('builtWordPreview').textContent = word || '—';
+      const dict = { 'بابا': '👨‍👧', 'ماما': '👩‍👧', 'سیب': '🍏', 'سیـب': '🍏', 'دانا': '🧒', 'نان': '🍞', 'توپ': '🏀' };
+      document.getElementById('builtWordBadge').textContent = dict[word] ? `تصویر: ${dict[word]}` : '';
+    }
+
+    document.getElementById('btnToggleMultiSelect').addEventListener('click', (e) => {
+      multiSelectMode = !multiSelectMode;
+      e.target.textContent = multiSelectMode ? '☑️ حالت انتخاب: روشن' : '☑️ حالت انتخاب: خاموش';
+      showToast(multiSelectMode ? 'حالت انتخاب چندتایی فعال شد' : 'حالت لمس فوری کلمه‌سازی فعال شد');
+    });
+    document.getElementById('btnUndoWordTile').addEventListener('click', () => {
+      if (!wordHistory.length) return showToast('چیزی برای واگرد وجود ندارد', 'warn');
+      const prev = wordHistory.pop();
+      wordTiles.length = 0;
+      wordTiles.push(...prev);
+      renderWordBuilder();
+    });
+    document.getElementById('btnSaveBuiltWord').addEventListener('click', () => {
+      const w = wordTiles.join('');
+      if (!w) return showToast('ابتدا کلمه‌ای بسازید', 'warn');
+      if (!savedWords.includes(w)) {
+        savedWords.unshift(w);
+        savedWords = savedWords.slice(0, 16);
+        localStorage.setItem('g1_saved_words', JSON.stringify(savedWords));
+        renderSavedWords();
+      }
+      showToast(`کلمه «${w}» ذخیره شد`, 'success');
+    });
+    document.getElementById('btnMoveSelectedToWord').addEventListener('click', () => {
+      if (!selectedCombos.size) return showToast('ابتدا ترکیبی را انتخاب کنید', 'warn');
+      pushWordHistory();
+      selectedCombos.forEach(t => wordTiles.push(t));
+      renderWordBuilder();
+    });
+    document.getElementById('btnClearSelection').addEventListener('click', () => {
+      selectedCombos.clear();
+      renderCombinations();
+    });
+    document.getElementById('btnClearWordBox').addEventListener('click', () => {
+      pushWordHistory();
+      wordTiles.length = 0;
+      renderWordBuilder();
+    });
+    document.getElementById('btnSpeakBuiltWord').addEventListener('click', () => {
+      const w = wordTiles.join('');
+      if (w) speakPersian(w);
+    });
+    document.querySelectorAll('.sample-word').forEach(b => {
+      b.addEventListener('click', () => {
+        pushWordHistory();
+        wordTiles.length = 0;
+        b.dataset.tiles.split(',').forEach(t => wordTiles.push(t));
+        renderWordBuilder();
+        speakPersian(wordTiles.join(''));
+      });
+    });
+
+    // Sentence Builder
+    let wordBank = ['بابا', 'نان', 'داد', 'ماما', 'سیب', 'خورد'];
+    let sentenceWords = [];
+    const bankEl = document.getElementById('sentenceWordBank');
+    const dropEl = document.getElementById('sentenceDropZone');
+
+    function renderSentenceBuilder() {
+      bankEl.innerHTML = '';
+      wordBank.forEach((w, i) => {
+        const b = document.createElement('button');
+        b.className = 'px-3.5 py-2 rounded-xl bg-white border-2 border-emerald-200 font-black text-lg hover:bg-emerald-50';
+        b.textContent = w;
+        b.addEventListener('click', () => { sentenceWords.push(w); wordBank.splice(i, 1); renderSentenceBuilder(); });
+        bankEl.appendChild(b);
+      });
+
+      dropEl.innerHTML = '';
+      sentenceWords.forEach((w, i) => {
+        const b = document.createElement('button');
+        b.className = 'px-4 py-2 rounded-xl bg-emerald-700 text-white font-black text-lg shadow';
+        b.textContent = w;
+        b.addEventListener('click', () => { wordBank.push(w); sentenceWords.splice(i, 1); renderSentenceBuilder(); });
+        dropEl.appendChild(b);
+      });
+      document.getElementById('sentenceFeedback').textContent = sentenceWords.length ? `جمله: ${sentenceWords.join(' ')}` : '';
+    }
+
+    document.getElementById('btnSendWordToSentence').addEventListener('click', () => {
+      const w = wordTiles.join('');
+      if (!w) return showToast('ابتدا کلمه‌ای بسازید', 'warn');
+      wordBank.push(w);
+      renderSentenceBuilder();
+      switchTab('persian');
+      showToast(`کلمه «${w}» به بانک جمله‌سازی اضافه شد`, 'success');
+    });
+    document.getElementById('btnAddCustomWord').addEventListener('click', () => {
+      const inp = document.getElementById('customWordInput');
+      if (!inp.value.trim()) return;
+      wordBank.push(inp.value.trim());
+      inp.value = '';
+      renderSentenceBuilder();
+    });
+    document.getElementById('btnSpeakSentence').addEventListener('click', () => {
+      if (sentenceWords.length) speakPersian(sentenceWords.join(' '));
+    });
+    document.getElementById('btnScrambleSentence').addEventListener('click', () => {
+      wordBank = [...wordBank, ...sentenceWords].sort(() => Math.random() - 0.5);
+      sentenceWords = [];
+      renderSentenceBuilder();
+    });
+    document.getElementById('btnClearSentence').addEventListener('click', () => {
+      wordBank.push(...sentenceWords);
+      sentenceWords = [];
+      renderSentenceBuilder();
+    });
+
+    // =========================================================
+    // 3. MATH (ریاضی پایه اول)
+    // =========================================================
+    let mathCount = Number(localStorage.getItem('g1_math_count') || 7);
+    const mathCountDisplay = document.getElementById('mathCountDisplay');
+    const mathRange = document.getElementById('mathRange');
+    const beadsZone = document.getElementById('beadsZone');
+    const numberLine = document.getElementById('numberLine');
+
+    function updateMath() {
+      mathCount = Math.max(0, Math.min(100, mathCount));
+      localStorage.setItem('g1_math_count', mathCount);
+      mathCountDisplay.textContent = toPersianDigits(mathCount);
+      mathRange.value = mathCount;
+
+      document.getElementById('pvHundreds').textContent = toPersianDigits(Math.floor(mathCount / 100));
+      document.getElementById('pvTens').textContent = toPersianDigits(Math.floor((mathCount % 100) / 10));
+      document.getElementById('pvUnits').textContent = toPersianDigits(mathCount % 10);
+
+      beadsZone.innerHTML = '';
+      const showBeads = Math.min(mathCount, 40);
+      const colors = ['bg-rose-400', 'bg-sky-400', 'bg-amber-400', 'bg-emerald-400'];
+      for (let i = 0; i < showBeads; i++) {
+        const bead = document.createElement('div');
+        bead.className = `w-8 h-8 rounded-full ${colors[i % colors.length]} shadow border-2 border-white flex items-center justify-center text-[10px] font-black text-white select-none`;
+        bead.textContent = toPersianDigits(i + 1);
+        beadsZone.appendChild(bead);
+      }
+
+      numberLine.innerHTML = '';
+      for (let i = Math.max(0, mathCount - 6); i <= Math.min(100, mathCount + 6); i++) {
+        const b = document.createElement('button');
+        b.className = `shrink-0 w-11 h-11 rounded-xl font-black text-base border ${
+          i === mathCount ? 'bg-indigo-600 text-white border-indigo-700 scale-105' : 'bg-white text-slate-700'
+        }`;
+        b.textContent = toPersianDigits(i);
+        b.addEventListener('click', () => { mathCount = i; updateMath(); });
+        numberLine.appendChild(b);
+      }
+    }
+
+    document.getElementById('mathInc').addEventListener('click', () => { mathCount++; updateMath(); });
+    document.getElementById('mathDec').addEventListener('click', () => { mathCount--; updateMath(); });
+    mathRange.addEventListener('input', e => { mathCount = Number(e.target.value); updateMath(); });
+    document.getElementById('btnAddBead').addEventListener('click', () => { mathCount++; updateMath(); });
+
+    function updateClock() {
+      const h = Number(document.getElementById('clockHour').value) || 3;
+      const m = Number(document.getElementById('clockMinute').value) || 0;
+      const minAngle = (m * 6) * Math.PI / 180;
+      const hourAngle = ((h % 12) * 30 + m * 0.5) * Math.PI / 180;
+      const minHand = document.getElementById('minuteHand');
+      const hourHand = document.getElementById('hourHand');
+      minHand.setAttribute('x2', 100 + 68 * Math.sin(minAngle));
+      minHand.setAttribute('y2', 100 - 68 * Math.cos(minAngle));
+      hourHand.setAttribute('x2', 100 + 42 * Math.sin(hourAngle));
+      hourHand.setAttribute('y2', 100 - 42 * Math.cos(hourAngle));
+    }
+    document.getElementById('clockHour').addEventListener('input', updateClock);
+    document.getElementById('clockMinute').addEventListener('input', updateClock);
+    document.getElementById('btnToggleSymmetry').addEventListener('click', () => document.getElementById('symmetryLine').classList.toggle('hidden'));
+
+    const mathQuizList = document.getElementById('mathQuizList');
+    const mathQuestions = JSON.parse(localStorage.getItem('g1_math_q') || '[{"q":"۴ + ۳ = ؟","a":"۷"}]');
+    function renderMathQuestions() {
+      localStorage.setItem('g1_math_q', JSON.stringify(mathQuestions));
+      mathQuizList.innerHTML = '';
+      mathQuestions.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border text-sm font-bold';
+        row.innerHTML = `
+          <span class="flex-1">${item.q}</span>
+          <input type="text" placeholder="پاسخ" class="w-20 border rounded-lg px-2 py-1 text-center bg-white" />
+          <button class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs">بررسی</button>
+          <button class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs">✕</button>
+        `;
+        const inp = row.querySelector('input');
+        const btns = row.querySelectorAll('button');
+        btns[0].addEventListener('click', () => {
+          const ok = inp.value.trim() === item.a.trim();
+          showToast(ok ? 'آفرین! درست بود.' : `پاسخ صحیح: ${item.a}`, ok ? 'success' : 'warn');
+        });
+        btns[1].addEventListener('click', () => { mathQuestions.splice(idx, 1); renderMathQuestions(); });
+        mathQuizList.appendChild(row);
+      });
+    }
+    document.getElementById('btnAddMathQ').addEventListener('click', () => {
+      const q = document.getElementById('mathQText').value.trim();
+      const a = document.getElementById('mathQAns').value.trim();
+      if (!q || !a) return showToast('سؤال و پاسخ را وارد کنید', 'warn');
+      mathQuestions.push({ q, a });
+      document.getElementById('mathQText').value = '';
+      document.getElementById('mathQAns').value = '';
+      renderMathQuestions();
+    });
+
+    // =========================================================
+    // 4. SCIENCE (علوم تجربی پایه اول)
+    // =========================================================
+    const SCIENCE_TOPICS = [
+      { title: 'چرخه آب', emoji: '💧', desc: 'خورشید آب را گرم می‌کند، بخار می‌شود، ابر می‌سازد و به شکل باران برمی‌گردد.', activity: 'یک لیوان آب در آفتاب بگذارید و تغییر سطح آن را بررسی کنید.', q: 'چه چیزی باعث تبخیر آب می‌شود؟', opts: ['خورشید', 'سنگ', 'کتاب'], ans: 'خورشید' },
+      { title: 'حواس پنج‌گانه', emoji: '👁️', desc: 'با چشم می‌بینیم، با گوش می‌شنویم، با بینی می‌بوییم، با زبان می‌چشیم و با پوست لمس می‌کنیم.', activity: 'چشمان دانش‌آموز را ببندید و صدای زنگ یا بوی گل را تشخیص دهید.', q: 'با کدام عضو بوی گل را می‌فهمیم؟', opts: ['بینی', 'گوش', 'زانو'], ans: 'بینی' },
+      { title: 'رشد گیاه', emoji: '🌱', desc: 'دانه با آب، نور خورشید و خاک رشد می‌کند و به گیاه تبدیل می‌شود.', activity: 'در پنبه مرطوب دانه عدس بکارید و رشد روزانه آن را یادداشت کنید.', q: 'گیاه برای رشد به چه چیزی نیاز دارد؟', opts: ['آب و نور', 'پلاستیک', 'نمک'], ans: 'آب و نور' },
+      { title: 'جانوران', emoji: '🦋', desc: 'جانوران در خشکی، آب یا هوا زندگی می‌کنند و حرکت و تغذیه متفاوتی دارند.', activity: 'تصویر پرنده، ماهی و گربه را بر اساس محل زندگی دسته‌بندی کنید.', q: 'کدام جانور در آب زندگی می‌کند؟', opts: ['ماهی', 'گنجشک', 'روباه'], ans: 'ماهی' }
+    ];
+    let activeScience = SCIENCE_TOPICS[0];
+    let scienceZoomed = false;
+    const scienceBtns = document.getElementById('scienceTopicButtons');
+    function renderScience() {
+      document.getElementById('scienceVisual').textContent = activeScience.emoji;
+      document.getElementById('scienceTitle').textContent = activeScience.title;
+      document.getElementById('scienceDesc').textContent = activeScience.desc;
+      document.getElementById('scienceActivity').textContent = activeScience.activity;
+      document.getElementById('scienceQuizQ').textContent = activeScience.q;
+      const res = document.getElementById('scienceQuizRes');
+      res.textContent = '';
+      const optsBox = document.getElementById('scienceQuizOpts');
+      optsBox.innerHTML = '';
+      activeScience.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'px-3.5 py-1.5 rounded-xl bg-white border font-bold text-sm hover:bg-emerald-50';
+        b.textContent = o;
+        b.addEventListener('click', () => {
+          res.className = o === activeScience.ans ? 'text-sm font-black text-emerald-700' : 'text-sm font-black text-rose-600';
+          res.textContent = o === activeScience.ans ? 'عالی بود!' : 'دوباره تلاش کن!';
+        });
+        optsBox.appendChild(b);
+      });
+    }
+    SCIENCE_TOPICS.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold';
+      b.textContent = `${t.emoji} ${t.title}`;
+      b.addEventListener('click', () => { activeScience = t; renderScience(); });
+      scienceBtns.appendChild(b);
+    });
+    document.getElementById('btnScienceSim').addEventListener('click', () => {
+      const vis = document.getElementById('scienceVisual');
+      vis.classList.add('scale-125', 'rotate-6');
+      setTimeout(() => vis.classList.remove('scale-125', 'rotate-6'), 650);
+      showToast(`شبیه‌سازی ${activeScience.title} اجرا شد`);
+    });
+    document.getElementById('btnScienceAudio').addEventListener('click', () => speakPersian(`${activeScience.title}. ${activeScience.desc}`));
+    document.getElementById('btnScienceZoom').addEventListener('click', () => {
+      scienceZoomed = !scienceZoomed;
+      document.getElementById('scienceVisual').style.transform = scienceZoomed ? 'scale(1.45)' : 'scale(1)';
+    });
+
+    // =========================================================
+    // 5. QURAN (قرآن پایه اول)
+    // =========================================================
+    const QURAN_LESSONS = [
+      { title: 'درس ۱: بِسمِ اللَّهِ الرَّحمٰنِ الرَّحیمِ', words: ['بِسمِ', 'اللَّهِ', 'الرَّحمٰنِ', 'الرَّحیمِ'], note: 'آغاز هر کار خوب با نام خداوند مهربان.' },
+      { title: 'درس ۲: الحَمدُ لِلَّهِ رَبِّ العالَمینَ', words: ['الحَمدُ', 'لِلَّهِ', 'رَبِّ', 'العالَمینَ'], note: 'سپاس و ستایش ویژه پروردگار جهانیان.' },
+      { title: 'درس ۳: قُل هُوَ اللَّهُ أَحَدٌ', words: ['قُل', 'هُوَ', 'اللَّهُ', 'أَحَدٌ'], note: 'خداوند یکتا و بی‌همتاست.' }
+    ];
+    const quranSelect = document.getElementById('quranLessonSelect');
+    QURAN_LESSONS.forEach((l, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = l.title;
+      quranSelect.appendChild(opt);
+    });
+    function renderQuran() {
+      const lesson = QURAN_LESSONS[Number(quranSelect.value) || 0];
+      const box = document.getElementById('quranPhraseBox');
+      box.innerHTML = '';
+      lesson.words.forEach(w => {
+        const span = document.createElement('button');
+        span.className = 'px-4 py-2 rounded-2xl hover:bg-amber-100 transition cursor-pointer';
+        span.textContent = w;
+        span.addEventListener('click', () => {
+          box.querySelectorAll('button').forEach(x => x.classList.remove('bg-amber-300/60', 'ring-2', 'ring-amber-600'));
+          span.classList.add('bg-amber-300/60', 'ring-2', 'ring-amber-600');
+          speakPersian(w, Number(document.getElementById('quranRate').value));
+        });
+        box.appendChild(span);
+      });
+      document.getElementById('quranNote').textContent = lesson.note;
+    }
+    quranSelect.addEventListener('change', renderQuran);
+    document.getElementById('btnQuranRepeat').addEventListener('click', () => {
+      const lesson = QURAN_LESSONS[Number(quranSelect.value) || 0];
+      speakPersian(lesson.words.join(' '), Number(document.getElementById('quranRate').value));
+    });
+
+    // =========================================================
+    // 6. LIBRARY (کتابخانه کلاس اول با PDF.js)
+    // =========================================================
+    const BOOKS = [
+      { id: 'persian', name: 'فارسی اول' },
+      { id: 'writing', name: 'نگارش اول' },
+      { id: 'math', name: 'ریاضی اول' },
+      { id: 'science', name: 'علوم اول' },
+      { id: 'quran', name: 'قرآن اول' }
+    ];
+    let currentBook = BOOKS[0];
+    let pdfDoc = null;
+    let pdfPageNum = Number(localStorage.getItem(`g1_pdf_page_${currentBook.id}`) || 1);
+    let pdfScale = 1.25;
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const libTabs = document.getElementById('libraryBookTabs');
+    BOOKS.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-xs font-bold border';
+      btn.textContent = b.name;
+      btn.addEventListener('click', () => {
+        currentBook = b;
+        pdfDoc = null;
+        pdfPageNum = Number(localStorage.getItem(`g1_pdf_page_${b.id}`) || 1);
+        document.getElementById('pdfBookTitle').textContent = `کتاب ${b.name} دبستان`;
+        document.getElementById('pdfCanvas').classList.add('hidden');
+        document.getElementById('pdfPlaceholder').classList.remove('hidden');
+        loadBookNote();
+        showToast(`کتاب ${b.name} انتخاب شد`);
+      });
+      libTabs.appendChild(btn);
+    });
+
+    function loadBookNote() {
+      document.getElementById('bookPageNote').value = localStorage.getItem(`g1_note_${currentBook.id}_${pdfPageNum}`) || '';
+    }
+    document.getElementById('saveBookNote').addEventListener('click', () => {
+      localStorage.setItem(`g1_note_${currentBook.id}_${pdfPageNum}`, document.getElementById('bookPageNote').value);
+      showToast('یادداشت این صفحه ذخیره شد', 'success');
+    });
+
+    async function renderPdfPage() {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(pdfPageNum);
+      const viewport = page.getViewport({ scale: pdfScale });
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.classList.remove('hidden');
+      document.getElementById('pdfPlaceholder').classList.add('hidden');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      document.getElementById('pdfPageInfo').textContent = `صفحه ${toPersianDigits(pdfPageNum)} از ${toPersianDigits(pdfDoc.numPages)}`;
+      localStorage.setItem(`g1_pdf_page_${currentBook.id}`, pdfPageNum);
+      loadBookNote();
+    }
+
+    document.getElementById('pdfUploadInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !window.pdfjsLib) return showToast('مرورگر از نمایش PDF پشتیبانی نکرد', 'warn');
+      const buf = await file.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      pdfPageNum = Number(localStorage.getItem(`g1_pdf_page_${currentBook.id}`) || 1);
+      if (pdfPageNum > pdfDoc.numPages) pdfPageNum = 1;
+      renderPdfPage();
+      showToast(`فایل ${file.name} بارگذاری شد`, 'success');
+    });
+    document.getElementById('pdfPrev').addEventListener('click', () => { if (pdfDoc && pdfPageNum > 1) { pdfPageNum--; renderPdfPage(); } });
+    document.getElementById('pdfNext').addEventListener('click', () => { if (pdfDoc && pdfPageNum < pdfDoc.numPages) { pdfPageNum++; renderPdfPage(); } });
+    document.getElementById('pdfJumpBtn').addEventListener('click', () => {
+      if (!pdfDoc) return showToast('ابتدا فایل PDF را بارگذاری کنید', 'warn');
+      const p = Number(document.getElementById('pdfJumpInput').value);
+      if (p >= 1 && p <= pdfDoc.numPages) { pdfPageNum = p; renderPdfPage(); }
+    });
+    document.getElementById('pdfZoomIn').addEventListener('click', () => { pdfScale = Math.min(2.5, pdfScale + 0.2); renderPdfPage(); });
+    document.getElementById('pdfZoomOut').addEventListener('click', () => { pdfScale = Math.max(0.7, pdfScale - 0.2); renderPdfPage(); });
+
+    // =========================================================
+    // 7. AI TEACHING ASSISTANT (هوش مصنوعی آموزشی)
+    // =========================================================
+    document.getElementById('btnGenerateAi').addEventListener('click', () => {
+      const subj = document.getElementById('aiSubject').value;
+      const topic = document.getElementById('aiTopic').value.trim() || 'موضوع منتخب پایه اول';
+      const mode = document.getElementById('aiMode').value;
+      const templates = {
+        plan: `📘 طرح درس ${subj} — موضوع: ${topic}\n• هدف: درک مفهومی و مشارکت فعال دانش‌آموزان ۶ تا ۷ ساله.\n• گرم‌کردن (۵ دقیقه): قصه‌گویی کوتاه و نمایش تصویر مرتبط روی تخته.\n• تدریس مرحله‌به‌مرحله (۲۰ دقیقه): تمرین روی تخته هوشمند و جدول ترکیبات/ابزار درس.\n• ارزشیابی (۱۰ دقیقه): حل کاربرگ و بازخورد تشویقی.`,
+        hook: `✨ ایده شروع و انگیزه برای «${topic}»:\n• یک جعبه رازآلود با تصویر یا شیء مرتبط با ${topic} بیاورید.\n• با لمس یا حدس زدن، بچه‌ها نام درس را کشف کنند.`,
+        game: `🎮 بازی آموزشی «${topic}»:\n• مسابقه سرعتی تشخیص روی تخته هوشمند به صورت گروهی (۳ نفره) با تایمر ۲ دقیقه‌ای.`,
+        worksheet: `📝 کاربرگ کلاسی ${subj} (${topic}):\n۱. تصویر مرتبط را رنگ بزنید.\n۲. سه مثال از محیط اطراف بنویسید یا بکشید.\n۳. یک جمله ساده با آن بسازید.`,
+        tiered: `🎯 تمرین سطح‌بندی‌شده (${topic}):\n• پایه: تشخیص و نام‌گذاری ساده.\n• متوسط: مقایسه دو نمونه و توضیح کوتاه.\n• پیشرفته: ساخت مثال جدید و توضیح برای گروه.`
+      };
+      document.getElementById('aiOutput').textContent = templates[mode];
+    });
+
+    // Init
+    window.addEventListener('load', () => {
+      renderTimer();
+      selectSign(PERSIAN_SIGNS[0]);
+      renderCombinations();
+      renderSavedWords();
+      renderWordBuilder();
+      renderSentenceBuilder();
+      updateMath();
+      updateClock();
+      renderMathQuestions();
+      renderScience();
+      renderQuran();
+      loadBookNote();
+      document.getElementById('btnGenerateAi').click();
+      switchTab(localStorage.getItem('g1_active_tab') || 'board');
+      resizeCanvas(smartCanvas, smartCtx);
+      resizeCanvas(traceCanvas, traceCtx);
+    });
+    window.addEventListener('resize', () => {
+      resizeCanvas(smartCanvas, smartCtx);
+      resizeCanvas(traceCanvas, traceCtx);
+    });
+  </script>
+</body>
+</html>
